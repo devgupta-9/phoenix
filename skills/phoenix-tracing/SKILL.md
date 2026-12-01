@@ -1,6 +1,7 @@
 ---
 name: phoenix-tracing
 description: OpenInference semantic conventions and instrumentation for Phoenix AI observability. Use when implementing LLM tracing, creating custom spans, or deploying to production.
+summary: "Instrument LLM apps with OpenInference tracing for Phoenix: semantic conventions, custom spans, and production deployment."
 license: Apache-2.0
 compatibility: Requires Phoenix server. Python skills need arize-phoenix-otel; TypeScript skills need @arizeai/phoenix-otel.
 metadata:

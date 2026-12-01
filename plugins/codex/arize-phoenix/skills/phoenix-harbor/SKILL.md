@@ -1,6 +1,7 @@
 ---
 name: phoenix-harbor
 description: Build and review Harbor evaluations with Phoenix. Use when configuring the Phoenix Harbor plugin, designing tasks, tests, verifiers, or rewards, comparing Harbor experiments, or debugging their scores, traces, and recording failures.
+summary: "Configure the Phoenix Harbor plugin, design Harbor tasks and verifiers, and compare or debug Harbor experiment scores and traces."
 license: Apache-2.0
 metadata:
   targets: "agents mcp"

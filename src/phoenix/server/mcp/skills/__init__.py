@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -12,9 +13,14 @@ from typing import Annotated, Any, Optional
 import yaml
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from fastmcp.server.extensions import ExtensionRequestHandler, MethodBinding
+from fastmcp.skills import Skill as ExtensionSkill
+from fastmcp.skills.extension import SkillsExtension
+from fastmcp.skills.provider import SkillCatalogProvider
 from fastmcp.tools.base import Tool
-from mcp_types import ToolAnnotations
-from pydantic import Field
+from mcp.server.context import ServerRequestContext
+from mcp_types import CacheableResult, ToolAnnotations
+from pydantic import BaseModel, Field
 
 from phoenix.config import get_env_skills_paths
 from phoenix.server.agents.prompts.templating import get_template
@@ -41,6 +47,9 @@ _INSTRUCTIONS_TEMPLATE = get_template("skills/SKILLS_INSTRUCTIONS.xml.j2")
 _SKILL_FILE = "SKILL.md"
 _REFERENCES_DIR = "references"
 _SUMMARY_MAX_CHARS = 140
+# The spec's own example freshness. The catalog only changes on restart, and a
+# host that holds a stale listing recovers through digest verification.
+_SKILLS_TTL_MS = 300_000
 
 _READ_ONLY = ToolAnnotations(
     read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False
@@ -253,14 +262,90 @@ def merge_skills(*skill_sets: Sequence[Skill]) -> tuple[Skill, ...]:
     return tuple(skills.values())
 
 
-def get_skill_instructions(skills: Sequence[Skill]) -> str:
+def get_skill_instructions(skills: Sequence[Skill], *, skills_extension: bool = False) -> str:
     """The ``initialize`` instructions: what exists, and how to use it.
 
     A client that honors instructions folds them into the model's system prompt,
     which is the one place a skill's trigger guidance can reach a model before
-    the skill is loaded.
+    the skill is loaded. With ``skills_extension``, they say where each skill
+    is served as ``skill://`` resources and to prefer the host's own MCP skill
+    loading, and they list each skill's short ``summary``: hosts cap
+    instructions (Claude Code keeps 4096 characters), and a host with the
+    extension reads the full description from ``skills/list``.
     """
-    return _INSTRUCTIONS_TEMPLATE.render(skills=skills)
+    return _INSTRUCTIONS_TEMPLATE.render(skills=skills, skills_extension=skills_extension)
+
+
+def build_skill_catalog(
+    builtin_skills: Sequence[Skill], external_skills: Sequence[Skill]
+) -> SkillCatalogProvider:
+    """A provider serving the given skills through the MCP Skills extension.
+
+    Each skill is served from the files Phoenix already read: its ``SKILL.md``
+    and the files under ``references/``, with symlinks followed as Phoenix's
+    loader follows them. ``skills/list`` therefore offers exactly what
+    ``load_skill`` and ``load_skill_reference`` return.
+
+    The extension is stricter than Phoenix's loader: a description of at most
+    1024 characters, a lowercase hyphenated name, at most 512 files and 16 MiB.
+    An external skill that breaks those rules stays available through
+    ``load_skill`` and is left out of ``skills/list``, with a warning. A
+    built-in skill that breaks them is a packaging bug, so that raises.
+    """
+    catalog = {skill.name: _to_extension_skill(skill) for skill in builtin_skills}
+    for skill in external_skills:
+        try:
+            catalog[skill.name] = _to_extension_skill(skill)
+        except (OSError, ValueError) as error:
+            logger.warning(
+                "External skill %r at %s is not offered through skills/list, only "
+                "through load_skill: the MCP Skills extension cannot serve it: %s",
+                skill.name,
+                skill.path,
+                error,
+            )
+    return SkillCatalogProvider(catalog)
+
+
+def _to_extension_skill(skill: Skill) -> ExtensionSkill:
+    return ExtensionSkill.from_files(
+        {
+            _SKILL_FILE: skill.text,
+            **{reference.name: reference.read() for reference in skill.references},
+        }
+    )
+
+
+class _FixedCatalogSkillsExtension(SkillsExtension):
+    """The Skills extension, with a freshness hint on ``skills/list`` and ``skills/get``.
+
+    FastMCP leaves ``ttlMs`` at 0, which has hosts re-list on every use; the
+    catalog is read once at startup, so a listing stays current until restart.
+    """
+
+    def methods(self) -> Sequence[MethodBinding]:
+        return tuple(
+            dataclasses.replace(binding, handler=_with_ttl(binding.handler))
+            for binding in super().methods()
+        )
+
+
+def _with_ttl(handler: ExtensionRequestHandler) -> ExtensionRequestHandler:
+    async def handle(
+        context: ServerRequestContext[Any, Any], params: Any
+    ) -> BaseModel | dict[str, Any] | None:
+        result = await handler(context, params)
+        if isinstance(result, CacheableResult):
+            return result.model_copy(update={"ttl_ms": _SKILLS_TTL_MS})
+        return result
+
+    return handle
+
+
+def register_skill_catalog(mcp: FastMCP, catalog: SkillCatalogProvider) -> None:
+    """Serve ``catalog`` on ``mcp`` through the MCP Skills extension."""
+    mcp.add_provider(catalog)
+    mcp.add_extension(_FixedCatalogSkillsExtension(providers=[catalog]))
 
 
 def register_skill_tools(mcp: FastMCP, skills: Sequence[Skill]) -> None:
@@ -345,6 +430,8 @@ __all__ = [
     "SKILL_TOOL_NAMES",
     "Skill",
     "SkillReference",
+    "build_skill_catalog",
+    "register_skill_catalog",
     "load_skills",
     "load_external_skills",
     "merge_skills",
