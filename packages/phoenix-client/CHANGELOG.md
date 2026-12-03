@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.9.0](https://github.com/Arize-ai/phoenix/compare/arize-phoenix-client-v3.8.0...arize-phoenix-client-v3.9.0) (2026-12-03)
+
+
+### Features
+
+* **api:** add GET /spans/{span_identifier} endpoint to fetch a single span ([#18229](https://github.com/Arize-ai/phoenix/issues/18229)) ([88ad514](https://github.com/Arize-ai/phoenix/commit/88ad5143b577ba19613fcb1dcabb8952965eb95e))
+* **prompts:** create prompt versions with tags atomically ([#18185](https://github.com/Arize-ai/phoenix/issues/18185)) ([78526fd](https://github.com/Arize-ai/phoenix/commit/78526fdd1233531370343aa286215384a55095dd))
+
+
+### Bug Fixes
+
+* **client:** count only completed runs and attempted evaluations in experiment warnings ([#16757](https://github.com/Arize-ai/phoenix/issues/16757)) ([5b4f626](https://github.com/Arize-ai/phoenix/commit/5b4f626cebdff6c7314121c2e9f67ecf3f164f8d))
+* **client:** report the designed ValueError when annotation ID columns hold non-strings ([#17042](https://github.com/Arize-ai/phoenix/issues/17042)) ([4a2c0d8](https://github.com/Arize-ai/phoenix/commit/4a2c0d82daf7fe4deb79e1b487f7ac322ab3fab8))
+
+
+### Documentation
+
+* **client:** fix PromptVersion and get_traces examples in README ([#18129](https://github.com/Arize-ai/phoenix/issues/18129)) ([e0b90fe](https://github.com/Arize-ai/phoenix/commit/e0b90fef1eb25925d383c49833bf95e49d583525))
+
 ## [3.8.0](https://github.com/Arize-ai/phoenix/compare/arize-phoenix-client-v3.7.0...arize-phoenix-client-v3.8.0) (2026-11-23)
 
 
