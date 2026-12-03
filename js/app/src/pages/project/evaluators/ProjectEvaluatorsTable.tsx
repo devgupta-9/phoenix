@@ -618,6 +618,7 @@ export function ProjectEvaluatorsTable({
         cell: ({ row }) => {
           const annotations = getProjectEvaluatorResultAnnotations({
             name: row.original.name,
+            evaluatorKind: row.original.evaluator.kind,
             outputConfigs: row.original.evaluator.outputConfigs,
           });
           return (

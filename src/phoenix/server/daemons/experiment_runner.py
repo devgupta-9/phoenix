@@ -267,8 +267,8 @@ class EvaluatorRunSpec:
 
         A lone output config keeps writing under its own name; several are each written
         under ``<binding name>.<config name>``. A decision judge's configs are named after
-        its questions, so it always writes under its binding: two bindings of one judge
-        must not share annotation names.
+        its questions, so it always writes under ``<binding name>.<question name>``: two
+        bindings of one judge must not share annotation names.
         """
         if len(self.output_configs) == 1 and not isinstance(self.evaluator, DecisionEvaluator):
             return self.output_configs[0].name
@@ -276,7 +276,11 @@ class EvaluatorRunSpec:
 
     @property
     def annotation_names(self) -> list[str]:
-        return result_annotation_names(self.evaluation_name, self.output_configs)
+        return result_annotation_names(
+            self.evaluation_name,
+            self.output_configs,
+            qualify_single_output=self.evaluator.qualifies_single_output,
+        )
 
 
 class TokenBucketRegistry(Protocol):
@@ -909,7 +913,11 @@ class EvaluatorTaskWorkItem(ExampleWorkItem):
 
     @cached_property
     def annotation_names(self) -> list[str]:
-        return result_annotation_names(self._evaluator_task.name.root, self.output_configs)
+        return result_annotation_names(
+            self._evaluator_task.name.root,
+            self.output_configs,
+            qualify_single_output=self._evaluator.qualifies_single_output,
+        )
 
     @cached_property
     def debug_identifier(self) -> str:
@@ -1400,7 +1408,11 @@ class EvalWorkItem(WorkItem):
 
     @cached_property
     def annotation_names(self) -> list[str]:
-        return result_annotation_names(self._name, self._output_configs)
+        return result_annotation_names(
+            self._name,
+            self._output_configs,
+            qualify_single_output=self._evaluator.qualifies_single_output,
+        )
 
     @cached_property
     def debug_identifier(self) -> str:

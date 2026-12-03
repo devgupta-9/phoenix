@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<280d08e2addf321780f16b1d2d934987>>
+ * @generated SignedSource<<3ad1b3479d1e29b8e2e93f9f05d3a2d9>>
  * @lightSyntaxTransform
  */
 
@@ -9,10 +9,12 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type AnnotationType = "CATEGORICAL" | "CONTINUOUS" | "FREEFORM";
+export type EvaluatorKind = "BUILTIN" | "CODE" | "DECISION" | "LLM";
 export type OptimizationDirection = "MAXIMIZE" | "MINIMIZE" | "NONE";
 import { FragmentRefs } from "relay-runtime";
 export type useProjectEvaluatorResultAnnotationsFragment$data = {
   readonly evaluator: {
+    readonly kind: EvaluatorKind;
     readonly outputConfigs: ReadonlyArray<{
       readonly annotationType?: AnnotationType;
       readonly lowerBound?: number | null;
@@ -78,6 +80,13 @@ return {
       "name": "evaluator",
       "plural": false,
       "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "kind",
+          "storageKey": null
+        },
         {
           "alias": null,
           "args": null,
@@ -173,6 +182,6 @@ return {
 };
 })();
 
-(node as any).hash = "7089c6d8c2afeb8dab5f060854f0fd68";
+(node as any).hash = "7aa702410451e6be5a4e33c70d553b1d";
 
 export default node;

@@ -53,6 +53,7 @@ export function useProjectAnnotationConfigsByName(
             node {
               name
               evaluator {
+                kind
                 outputConfigs {
                   ...useProjectAnnotationConfigsByName_config
                 }
@@ -80,6 +81,7 @@ export function useProjectAnnotationConfigsByName(
   data?.evaluators.edges.forEach(({ node: { name, evaluator } }) => {
     for (const result of getProjectEvaluatorResultAnnotations({
       name,
+      evaluatorKind: evaluator.kind,
       outputConfigs: evaluator.outputConfigs.map((config) =>
         readInlineData<useProjectAnnotationConfigsByName_config$key>(
           annotationConfigFragment,

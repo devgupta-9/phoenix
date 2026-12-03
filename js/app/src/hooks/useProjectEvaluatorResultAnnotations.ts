@@ -6,7 +6,10 @@ import {
   toAnnotationOptimizationConfig,
 } from "@phoenix/components/annotation/optimizationUtils";
 
-import type { useProjectEvaluatorResultAnnotationsFragment$key } from "./__generated__/useProjectEvaluatorResultAnnotationsFragment.graphql";
+import type {
+  useProjectEvaluatorResultAnnotationsFragment$data,
+  useProjectEvaluatorResultAnnotationsFragment$key,
+} from "./__generated__/useProjectEvaluatorResultAnnotationsFragment.graphql";
 
 export type ProjectEvaluatorResultAnnotation = {
   /** The name the persisted annotations carry. */
@@ -34,14 +37,22 @@ type ResultAnnotationOutputConfig = {
  */
 export function getProjectEvaluatorResultAnnotations({
   name,
+  evaluatorKind,
   outputConfigs,
 }: {
   /** The project evaluator's name. */
   name: string;
+  evaluatorKind: useProjectEvaluatorResultAnnotationsFragment$data["evaluator"]["kind"];
   outputConfigs: ReadonlyArray<ResultAnnotationOutputConfig>;
 }): ProjectEvaluatorResultAnnotation[] {
-  if (outputConfigs.length > 1) {
-    // Multi-output: one annotation per config, dotted with the config name.
+  // Each output config of a decision evaluator is one of its questions. A
+  // decision with one question still writes "{name}.{questionName}", so that
+  // name does not change when a later version adds more questions.
+  if (
+    outputConfigs.length > 1 ||
+    (evaluatorKind === "DECISION" && outputConfigs.length === 1)
+  ) {
+    // One annotation per config, dotted with the config name.
     return outputConfigs.flatMap((outputConfig) =>
       outputConfig.name == null
         ? []
@@ -53,8 +64,8 @@ export function getProjectEvaluatorResultAnnotations({
           ]
     );
   }
-  // A lone output (or none declared) writes under the evaluator's own name,
-  // whatever the config itself is called.
+  // Otherwise a lone output (or none declared) writes under the evaluator's
+  // own name, whatever the config itself is called.
   const outputConfig = outputConfigs[0];
   return [
     {
@@ -69,11 +80,12 @@ export function getProjectEvaluatorResultAnnotations({
 /**
  * The annotations this evaluator writes, named the way its runs persist them.
  *
- * Mirrors the server's naming contract (`BaseEvaluator.evaluate` in
- * `src/phoenix/server/api/evaluators.py`, enforced by the online-eval
- * executor): a lone output config writes one annotation named after the
- * project evaluator; multiple output configs write one annotation per config,
- * named `"{projectEvaluatorName}.{configName}"`.
+ * Mirrors the server's naming contract (`result_annotation_names` in
+ * `src/phoenix/server/evaluators/runtime/base.py`): multiple output configs
+ * write one annotation per config, named
+ * `"{projectEvaluatorName}.{configName}"`. A lone output config writes one
+ * annotation named after the project evaluator, except for a decision
+ * evaluator, whose lone question keeps the dotted name.
  *
  * Project evaluators have no entry in the evaluated project's
  * `annotationConfigs`; their labels, scores, and optimization direction live on
@@ -88,6 +100,7 @@ export function useProjectEvaluatorResultAnnotations(
       fragment useProjectEvaluatorResultAnnotationsFragment on ProjectEvaluator {
         name
         evaluator {
+          kind
           outputConfigs {
             ... on AnnotationConfigBase {
               name
@@ -125,6 +138,7 @@ export function useProjectEvaluatorResultAnnotations(
     () =>
       getProjectEvaluatorResultAnnotations({
         name,
+        evaluatorKind: evaluator.kind,
         outputConfigs: evaluator.outputConfigs,
       }),
     [evaluator, name]

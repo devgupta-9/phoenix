@@ -1777,7 +1777,11 @@ class ProjectEvaluator(Node):
             return []
         evaluator = await info.context.data_loaders.evaluator_by_id.load(record.evaluator_id)
         output_configs = as_output_configs(getattr(evaluator, "output_configs", None))
-        annotation_names = result_annotation_names(record.name.root, output_configs)
+        annotation_names = result_annotation_names(
+            record.name.root,
+            output_configs,
+            qualify_single_output=isinstance(evaluator, models.DecisionEvaluator),
+        )
         time_bins = TimeBucketSpec.from_config(time_bin_config)
         if isinstance(previous_time_range, TimeRange):
             if previous_time_range.start is None or previous_time_range.end is None:

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8878e9773b0dcc0abc6815f3e6072936>>
+ * @generated SignedSource<<53e9467dfb36830b4cd156d7824f8c57>>
  * @lightSyntaxTransform
  */
 
@@ -289,6 +289,13 @@ return {
                               {
                                 "alias": null,
                                 "args": null,
+                                "kind": "ScalarField",
+                                "name": "kind",
+                                "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": null,
                                 "concreteType": null,
                                 "kind": "LinkedField",
                                 "name": "outputConfigs",
@@ -360,12 +367,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "86528d6f887b29ff96bd6320f3085d12",
+    "cacheID": "143756155f1abc8067b6d458d6c62ad5",
     "id": null,
     "metadata": {},
     "name": "useProjectAnnotationConfigsByNameTestQuery",
     "operationKind": "query",
-    "text": "query useProjectAnnotationConfigsByNameTestQuery(\n  $names: [String!]\n  $first: Int\n) {\n  node(id: \"project-1\") {\n    __typename\n    ... on Project {\n      ...ProjectAnnotationConfigsByNameFragment_2vFrAy\n    }\n    id\n  }\n}\n\nfragment ProjectAnnotationConfigsByNameFragment_2vFrAy on Project {\n  evaluators(first: $first, filter: {annotationNames: $names}) {\n    edges {\n      node {\n        name\n        evaluator {\n          __typename\n          outputConfigs {\n            __typename\n            ...useProjectAnnotationConfigsByName_config\n            ... on Node {\n              __isNode: __typename\n              id\n            }\n          }\n          id\n        }\n        id\n      }\n    }\n  }\n  configsByName: annotationConfigs(first: $first, names: $names) {\n    edges {\n      config: node {\n        __typename\n        ...useProjectAnnotationConfigsByName_config\n        ... on Node {\n          __isNode: __typename\n          id\n        }\n      }\n    }\n  }\n}\n\nfragment useProjectAnnotationConfigsByName_config on AnnotationConfigBase {\n  __isAnnotationConfigBase: __typename\n  name\n  annotationType\n  ... on CategoricalAnnotationConfig {\n    optimizationDirection\n    values {\n      label\n      score\n    }\n  }\n  ... on ContinuousAnnotationConfig {\n    optimizationDirection\n    lowerBound\n    upperBound\n  }\n  ... on FreeformAnnotationConfig {\n    optimizationDirection\n    threshold\n    lowerBound\n    upperBound\n  }\n}\n"
+    "text": "query useProjectAnnotationConfigsByNameTestQuery(\n  $names: [String!]\n  $first: Int\n) {\n  node(id: \"project-1\") {\n    __typename\n    ... on Project {\n      ...ProjectAnnotationConfigsByNameFragment_2vFrAy\n    }\n    id\n  }\n}\n\nfragment ProjectAnnotationConfigsByNameFragment_2vFrAy on Project {\n  evaluators(first: $first, filter: {annotationNames: $names}) {\n    edges {\n      node {\n        name\n        evaluator {\n          __typename\n          kind\n          outputConfigs {\n            __typename\n            ...useProjectAnnotationConfigsByName_config\n            ... on Node {\n              __isNode: __typename\n              id\n            }\n          }\n          id\n        }\n        id\n      }\n    }\n  }\n  configsByName: annotationConfigs(first: $first, names: $names) {\n    edges {\n      config: node {\n        __typename\n        ...useProjectAnnotationConfigsByName_config\n        ... on Node {\n          __isNode: __typename\n          id\n        }\n      }\n    }\n  }\n}\n\nfragment useProjectAnnotationConfigsByName_config on AnnotationConfigBase {\n  __isAnnotationConfigBase: __typename\n  name\n  annotationType\n  ... on CategoricalAnnotationConfig {\n    optimizationDirection\n    values {\n      label\n      score\n    }\n  }\n  ... on ContinuousAnnotationConfig {\n    optimizationDirection\n    lowerBound\n    upperBound\n  }\n  ... on FreeformAnnotationConfig {\n    optimizationDirection\n    threshold\n    lowerBound\n    upperBound\n  }\n}\n"
   }
 };
 })();
